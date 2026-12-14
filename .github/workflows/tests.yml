@@ -30,23 +30,14 @@ jobs:
           pip install -r requirements.txt -r requirements-dev.txt
 
       - name: Ruff lint
-        run: ruff check core/ server/ scripts/ dashboard/ tests/ examples/
+        run: ruff check free_router tests_v1 scripts/evaluate_free_reviewer.py main.py server/app.py server/__main__.py
 
       - name: mypy type check
-        run: mypy --ignore-missing-imports --no-strict-optional core/ server/
+        run: mypy free_router
 
-      - name: Run tests with coverage
+      - name: Run tests
         env:
           # CI mode: use fakeredis (Redis is optional in HQMR)
           QUOTAMAX_FAKEREDIS: "1"
           ROUTER_LOG_LEVEL: WARNING
-        run: |
-          pytest tests/ --cov=core --cov=server --cov=dashboard --cov-report=xml --cov-report=term-missing -q
-
-      - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v7
-        with:
-          files: ./coverage.xml
-          flags: unittests
-          fail_ci_if_error: false
-        continue-on-error: true
+        run: pytest tests_v1 -q

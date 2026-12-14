@@ -17,6 +17,11 @@ if not (
         "product integration tests require the HerMaatOS sibling checkouts", allow_module_level=True
     )
 
+# Los scripts importan código de esos checkouts, que usa dependencias que este repo no declara.
+pytest.importorskip(
+    "requests", reason="product integration tests need the sibling checkouts' dependencies"
+)
+
 from scripts import prepare_editorial_suites as suites
 from scripts.evaluate_cactus_synthetic import (
     SCENARIOS,
